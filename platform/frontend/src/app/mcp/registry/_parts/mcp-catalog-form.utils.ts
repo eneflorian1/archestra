@@ -12,6 +12,30 @@ import type { McpCatalogFormValues } from "./mcp-catalog-form.types";
 type McpCatalogApiData =
   archestraApiTypes.CreateInternalMcpCatalogItemData["body"];
 
+/**
+ * Parses an arguments string from the textarea into an array.
+ * Accepts two formats:
+ *   - One argument per line: "/path/to/bin\n--flag\nvalue"
+ *   - JSON array: '["-i", "--rm", "image:tag"]'
+ */
+export function parseArgumentsString(value: string): string[] {
+  const trimmed = value.trim();
+  if (trimmed.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) {
+        return parsed.map(String).filter((s) => s.length > 0);
+      }
+    } catch {
+      // fall through to line-by-line parsing
+    }
+  }
+  return trimmed
+    .split("\n")
+    .map((arg) => arg.trim())
+    .filter((arg) => arg.length > 0);
+}
+
 // Transform function to convert form values to API format
 export function transformFormToApiData(
   values: McpCatalogFormValues,
@@ -34,12 +58,9 @@ export function transformFormToApiData(
 
   // Handle local configuration
   if (values.serverType === "local" && values.localConfig) {
-    // Parse arguments string into array
+    // Parse arguments string into array — supports both one-per-line and JSON array formats
     const argumentsArray = values.localConfig.arguments
-      ? values.localConfig.arguments
-          .split("\n")
-          .map((arg) => arg.trim())
-          .filter((arg) => arg.length > 0)
+      ? parseArgumentsString(values.localConfig.arguments)
       : [];
 
     data.localConfig = {

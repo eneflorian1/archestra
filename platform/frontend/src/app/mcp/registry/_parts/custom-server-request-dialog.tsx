@@ -7,6 +7,7 @@ import { Loader2 } from "lucide-react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 import { EnvironmentVariablesFormField } from "@/components/environment-variables-form-field";
+import { parseArgumentsString } from "./mcp-catalog-form.utils";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -119,10 +120,7 @@ export function CustomServerRequestDialog({
             serverType: "local" as const,
             localConfig: {
               command: values.command,
-              arguments: values.arguments
-                .split("\n")
-                .map((arg) => arg.trim())
-                .filter((arg) => arg.length > 0),
+              arguments: parseArgumentsString(values.arguments),
               environment:
                 values.environment.length > 0 ? values.environment : undefined,
             },
